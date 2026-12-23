@@ -22,28 +22,32 @@ class WP_MS_Network_Plugins {
 	public const COLUMN                = 'active_sites';
 	public const TRANSIENT             = 'blogs_plugins';
 	public const WP_KSES_ALLOWED_HTML  = array(
-		'br'   => array(),
-		'span' => array(
-			'class' => array(),
+		'br'     => array(),
+		'span'   => array(
+			'aria-hidden' => array(),
+			'class'       => array(),
 		),
-		'ul'   => array(
+		'ul'     => array(
 			'class' => array(),
 			'id'    => array(),
 			'style' => array(),
 		),
-		'li'   => array(
+		'li'     => array(
 			'class' => array(),
 			'title' => array(),
 		),
-		'a'    => array(
+		'a'      => array(
 			'href'    => array(),
 			'onclick' => array(),
 			'title'   => array(),
 		),
-		'p'    => array(
+		'button' => array(
+			'aria-controls'  => array(),
+			'aria-expanded'  => array(),
+			'class'          => array(),
 			'data-toggle-id' => array(),
 			'onclick'        => array(),
-			'style'          => array(),
+			'type'           => array(),
 		),
 	);
 	/**
@@ -162,7 +166,7 @@ class WP_MS_Network_Plugins {
 				$active_count = count( $active_on_blogs );
 
 				$output .= sprintf(
-					'<p data-toggle-id="siteslist_%2$s" onclick="toggleSiteList(this);" style="cursor: pointer"><span class="dashicons dashicons-arrow-right">&nbsp;</span>%1$s</p>',
+					'<button type="button" class="button-link" data-toggle-id="siteslist_%2$s" aria-controls="siteslist_%2$s" aria-expanded="false" onclick="toggleSiteList(this);"><span class="dashicons dashicons-arrow-right" aria-hidden="true">&nbsp;</span>%1$s</button>',
 					sprintf(
 						// Translators: The placeholder will be replaced by the count of sites there use that plugin.
 						_n( 'Active on %d site', 'Active on %d sites', $active_count, 'wp-multi-network' ),
@@ -176,6 +180,8 @@ class WP_MS_Network_Plugins {
 					$active_count >= 4 ? 'none' : 'block'
 				);
 				foreach ( $active_on_blogs as $site_id => $site ) {
+					$class = '';
+					$hint  = '';
 					if ( $this->is_archived( $site_id ) ) {
 						$class = 'site-archived';
 						$hint  = ', ' . __( 'Archived', 'wp-multi-network' );
@@ -186,11 +192,11 @@ class WP_MS_Network_Plugins {
 					}
 					$output .= sprintf(
 						'<li class="%1$s" title="Blog ID: %2$s"><span class="non-breaking"><a href="%3$s">%4$s%5$s</a></span></li>',
-						sanitize_html_class( $class ?? '' ),
+						sanitize_html_class( $class ),
 						esc_attr( (string) $site_id ),
 						esc_url( get_admin_url( $site_id, 'plugins.php' ) ),
 						esc_html( $site['name'] ),
-						esc_html( $hint ?? '' )
+						esc_html( $hint )
 					);
 				}
 				$output .= '</ul>';
@@ -234,6 +240,7 @@ function toggleSiteList(plugin) {
     child.classList.remove('dashicons-arrow-down');
     child.classList.add('dashicons-arrow-right');
   }
+  plugin.setAttribute('aria-expanded', String(element.style.display === 'none'));
   if (element.style.display === 'none') {
     element.style.display = 'block';
   } else {
